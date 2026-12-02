@@ -14,10 +14,10 @@
   --inspage-accent-subtle: #ffe0e3;
 }
 
-/* Bootstrap Icons 字体默认给 ::before 设了 vertical-align:-.125em（基线微调），
-   图标与文字混排时会偏低。统一改为 middle，让图标与相邻文本垂直居中对齐。
+/* Bootstrap Icons 字体的 ::before 默认 vertical-align:-.125em，图标与文字混排时偏低。
+   改成 baseline 让图标字形上移对齐文字中心（图标与文本垂直居中）。
    纯图标按钮用 flex 居中，不受影响。 */
-i.bi::before { vertical-align: middle; }
+i.bi::before { vertical-align: baseline; }
 
 /* offcanvas-body 是 offcanvas 的 flex 子项；min-height:0 让它能收缩，超长内容才会滚动 */
 .inspage-aside-body {
