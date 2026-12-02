@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_图层_1" data-name="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 160 160">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#_未命名的渐变_138);
+      }
+
+      .st1 {
+        fill: #fff;
+      }
+    </style>
+    <linearGradient id="_未命名的渐变_138" data-name="未命名的渐变 138" x1="32.69" y1="-1.93" x2="127.31" y2="161.93" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fc634c"/>
+      <stop offset=".22" stop-color="#fc4b49"/>
+      <stop offset=".49" stop-color="#fc3647"/>
+      <stop offset=".75" stop-color="#fc2a46"/>
+      <stop offset="1" stop-color="#fc2646"/>
+    </linearGradient>
+  </defs>
+  <path class="st0" d="M120,0H40C18,0,0,18,0,40v80c0,22,18,40,40,40h80c22,0,40-18,40-40V40C160,18,142,0,120,0Z"/>
+  <g>
+    <circle class="st1" cx="32" cy="33.5" r="12"/>
+    <path class="st1" d="M113,84.5c-4.96,0-9-4.04-9-9s4.04-9,9-9,9,4.04,9,9,4.03,9,9,9,9-4.03,9-9c0-14.89-12.11-27-27-27s-27,12.11-27,27,12.11,27,27,27c4.96,0,9,4.04,9,9s-4.04,9-9,9-9-4.04-9-9-4.03-9-9-9-9,4.03-9,9c0,14.89,12.11,27,27,27s27-12.11,27-27S127.89,84.5,113,84.5Z"/>
+    <path class="st1" d="M47,48.5c-14.89,0-27,12.11-27,27v54c0,4.97,4.03,9,9,9s9-4.03,9-9v-54c0-4.96,4.04-9,9-9s9,4.04,9,9v54c0,4.97,4.03,9,9,9s9-4.03,9-9v-54C74,60.61,61.89,48.5,47,48.5Z"/>
+  </g>
+</svg>

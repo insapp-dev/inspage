@@ -1,0 +1,821 @@
+/* inspage 编辑器样式：只保留 Bootstrap 无法表达的部分。
+   面板用 Bootstrap 官方 offcanvas 结构 / 按钮用 react-bootstrap Button / 布局靠 Bootstrap utilities。
+   组件内容本身完全由 Bootstrap 5.3 官方类渲染，不在这里定义。 */
+
+/* Bootstrap Icons 图标字体：编辑器 UI 与组件内容统一用 <i class="bi bi-*"> */
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* 编辑器 UI 强调色：取自 assets/@icon.svg 渐变（#fc634c → #fc2646）的同色系单色。
+   仅用于编辑器 chrome（选中框 / 拖拽线 / 加号 / 图标高亮等）；
+   组件内容本身的 Bootstrap 颜色（如 btn-primary）不在此改，保持官方外观。 */
+:root {
+  --inspage-accent: #fc3647;
+  --inspage-accent-rgb: 252, 54, 71;
+  --inspage-accent-subtle: #ffe0e3;
+}
+
+/* Bootstrap Icons 字体默认给 ::before 设了 vertical-align:-.125em（基线微调），
+   图标与文字混排时会偏低。统一改为 middle，让图标与相邻文本垂直居中对齐。
+   纯图标按钮用 flex 居中，不受影响。 */
+i.bi::before { vertical-align: middle; }
+
+/* offcanvas-body 是 offcanvas 的 flex 子项；min-height:0 让它能收缩，超长内容才会滚动 */
+.inspage-aside-body {
+  min-height: 0;
+}
+
+/* 色块选择控件：小圆点显示实体纯色（不用棋盘格表示透明） */
+.inspage-swatch.inspage-swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+.inspage-swatch-chip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+/* 带字母 T 的背景色块：方形，T 居中显示配套文字色 + 背景色 */
+.inspage-swatch.inspage-swatch-letter {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.25rem;
+}
+.inspage-swatch-letter .inspage-swatch-chip {
+  border-radius: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inspage-swatch-letter-t {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 颜色字段：输入框左侧的预览圆点（显示当前颜色值解析结果） */
+.inspage-color-preview-cell {
+  background: var(--bs-tertiary-bg, #f8f9fa);
+}
+.inspage-color-preview {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: 0 0.15rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 50%;
+}
+
+/* 组件面板：单列卡片列表（一行一个，说明文字才看得全）
+   卡片按内容自然高度排列，不拉伸撑满面板 */
+.inspage-palette-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.inspage-palette-item {
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.4rem;
+  background: var(--bs-body-bg, #fff);
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.inspage-palette-item:hover {
+  border-color: var(--inspage-accent);
+  box-shadow: 0 0.2rem 0.5rem rgba(252, 54, 71, 0.12);
+}
+
+.inspage-palette-item:active {
+  cursor: grabbing;
+}
+
+.inspage-palette-thumbwrap {
+  padding: 0.35rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+/* —— 缩略图迷你结构预览（以后替换为真实截图，暂留） —— */
+.inspage-thumb {
+  height: 56px;
+  padding: 6px;
+  border-radius: 0.25rem;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.inspage-thumb-row { display: flex; gap: 6px; align-items: center; }
+.inspage-thumb-col { flex: 1; min-width: 0; }
+
+.inspage-thumb-img {
+  width: 42%;
+  height: 40px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--inspage-accent) 0%, #ff8a75 100%);
+  opacity: 0.35;
+  flex: none;
+}
+
+.inspage-thumb-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.inspage-thumb-center > div { margin-left: auto; margin-right: auto; }
+
+.inspage-thumb-btn {
+  display: inline-block;
+  min-width: 34px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--inspage-accent);
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.inspage-thumb-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--bs-secondary-color, #adb5bd);
+  opacity: 0.7;
+}
+
+.inspage-thumb-btnrow { display: flex; gap: 5px; margin-top: 3px; }
+.inspage-thumb-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 4px; }
+.inspage-thumb-cell { display: flex; flex-direction: column; align-items: center; }
+
+.inspage-thumb-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--inspage-accent);
+  opacity: 0.55;
+  margin-bottom: 3px;
+}
+
+.inspage-thumb-pill {
+  width: 60%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--inspage-accent);
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+
+.inspage-palette-caption-block {
+  padding: 0.3rem 0.4rem;
+  font-size: 0.75rem;
+  text-align: center;
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 页面顶层：body 直接子级的语义标签。选中提示用 outline（不侵入布局，Bootstrap 无对应 utility） */
+.inspage-section {
+  position: relative;
+  display: block;
+  outline: 1px dashed transparent;
+  outline-offset: -1px;
+  transition: outline-color 0.12s ease;
+}
+
+.inspage-section:hover { outline-color: var(--bs-gray-400, #adb5bd); }
+.inspage-section.is-selected { outline: 1px solid var(--inspage-accent); }
+
+/* 拖动插入指示：上/下半区各占一半，命中时在对应边缘画一条强调色细线 */
+.inspage-drop-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 9;
+  pointer-events: none;
+}
+.inspage-drop-half-top { top: 0; }
+.inspage-drop-half-bottom { bottom: 0; }
+.inspage-drop-half.is-over::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--inspage-accent);
+  box-shadow: 0 0 0 1px rgba(252, 54, 71, 0.15);
+}
+.inspage-drop-half-top.is-over::after { top: 0; }
+.inspage-drop-half-bottom.is-over::after { bottom: 0; }
+
+/* 组件操作条：hover/选中才浮出，absolute 不占布局；按钮本身用 react-bootstrap Button */
+.inspage-section-actions {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.15rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.4rem;
+  background: var(--bs-body-bg, #fff);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+/* 仅选中后显示：选中是确认操作目标的步骤，不因 hover 而出现 */
+.inspage-section-actions.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.inspage-section-drag { cursor: grab; }
+.inspage-section-drag:active { cursor: grabbing; }
+
+/* 图标按钮：SVG 垂直居中；Bootstrap 按钮无原生图标对齐 utility，保留 */
+.inspage-section-actions .btn { display: inline-flex; align-items: center; justify-content: center; }
+.inspage-palette-caption-block .badge { display: inline-flex; align-items: center; }
+.inspage-palette-caption-block .badge i.bi { font-size: 10px; }
+
+/* 添加区：body 子级、带 ＋；Bootstrap 无对应组件，保留 */
+.inspage-add-zone {
+  min-height: 120px;
+  margin: 0.5rem 0 2rem;
+  border: 1px dashed var(--bs-border-color, #dee2e6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.inspage-add-zone:hover,
+.inspage-add-zone.is-over {
+  border-color: var(--inspage-accent);
+  background: rgba(252, 54, 71, 0.04);
+  color: var(--inspage-accent);
+}
+
+.inspage-add-zone-plus {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--inspage-accent);
+  background: rgba(252, 54, 71, 0.08);
+}
+
+.inspage-add-zone-plus i.bi { font-size: 22px; }
+
+/* 点文字直接输入：Bootstrap 无对应能力，保留 */
+.inspage-direct-edit {
+  border-radius: 0.2rem;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+  cursor: text;
+}
+
+/* 按钮内的文字：不换行、不撑开按钮；编辑框贴合文字，不额外占位 */
+.inspage-btn-text.inspage-direct-edit {
+  display: inline;
+  outline-offset: 1px;
+  white-space: nowrap;
+  min-height: 0;
+}
+
+.inspage-direct-edit:hover {
+  outline-color: rgba(252, 54, 71, 0.45);
+}
+
+.inspage-direct-edit:focus {
+  outline: 1px solid var(--inspage-accent);
+}
+
+/* 选中文字浮出的行内格式工具栏（portal 到 body + fixed 定位） */
+.inspage-fmt-toolbar {
+  position: fixed;
+  z-index: 3000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  background: var(--bs-body-bg, #fff);
+  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.18);
+  font-size: 0.95rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.inspage-fmt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--bs-body-color, #212529);
+  cursor: pointer;
+  font-family: inherit;
+}
+.inspage-fmt-btn:hover {
+  background: var(--bs-tertiary-bg, #f1f3f5);
+}
+/* 按下态：与选区真实格式一致，一眼看出哪个已生效 */
+.inspage-fmt-btn.inspage-fmt-btn.is-active {
+  background: var(--inspage-accent-subtle);
+  color: var(--inspage-accent);
+}
+/* 字号按钮（小/中/大）：单个汉字 */
+.inspage-fmt-size.inspage-fmt-size { font-size: 0.75rem; }
+/* 富文本字号类：相对当前文本继承的字号缩放（em），编辑预览与渲染共用。
+   中=1em 恢复继承字号；标题等大字号文本选"大"依然会放大，而非被 fs-* 缩小。 */
+.inspage-fs-sm { font-size: 0.75em; }
+.inspage-fs-md { font-size: 1em; }
+.inspage-fs-lg { font-size: 1.5em; }
+/* 文字颜色预设：白底方块 + 主题色字母 T，直观预览选中后的文字色（对应 text-* 类） */
+.inspage-fmt-color {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.25rem;
+  background: var(--bs-body-bg, #fff);
+  cursor: pointer;
+}
+.inspage-fmt-color-letter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.inspage-fmt-color:hover {
+  outline: 1px solid var(--bs-secondary-color, #adb5bd);
+  outline-offset: 1px;
+}
+/* 已应用的文字颜色：强调色实线外框（与 hover 的次要色区分） */
+.inspage-fmt-color.inspage-fmt-color.is-active {
+  outline: 1px solid var(--inspage-accent);
+  outline-offset: 1px;
+}
+.inspage-fmt-sep {
+  width: 1px;
+  height: 1.1rem;
+  margin: 0 0.15rem;
+  background: var(--bs-border-color, #dee2e6);
+}
+.inspage-fmt-linkrow {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.inspage-fmt-linkinput {
+  width: 12rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.3rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  font-size: 0.85rem;
+}
+
+/* 内容槽：点击按钮 / 图片 / 条目弹出 Popover 编辑（Bootstrap 无对应能力，保留） */
+.inspage-slot {
+  display: inline-block;
+  position: relative;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.inspage-slot.d-block {
+  display: block;
+}
+
+.inspage-slot:hover {
+  outline: 1px dashed rgba(252, 54, 71, 0.55);
+  outline-offset: 3px;
+}
+
+.inspage-slot-popover {
+  max-width: min(320px, 90vw);
+  width: 300px;
+}
+
+.inspage-slot-popover .popover-body {
+  padding: 0.75rem;
+}
+
+/* 嵌套组件外框（选中提示，Bootstrap 无对应 utility） */
+.inspage-node {
+  position: relative;
+  border: 1px dashed transparent;
+  border-radius: 0.375rem;
+  padding: 0.35rem;
+  margin: 0.25rem 0;
+  cursor: pointer;
+}
+
+.inspage-node:hover { border-color: var(--bs-border-color, #dee2e6); }
+.inspage-node.is-selected { border-color: var(--inspage-accent); background: rgba(252, 54, 71, 0.03); }
+.inspage-node.is-over { border-color: var(--bs-success, #198754); background: rgba(25, 135, 84, 0.05); }
+
+/* 嵌套组件里的链接/按钮在编辑时不真的跳转 */
+.inspage-node a,
+.inspage-node button { pointer-events: none; }
+
+/* 背景位置九宫格：3×3 无文字小方块，选中的格子直接亮起 */
+.inspage-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.15rem;
+  width: fit-content;
+}
+.inspage-pos-cell.inspage-pos-cell {
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+}
+
+/* Bootstrap 图标选择器：紧凑网格，选中格高亮；浮层/面板内可滚动 */
+.inspage-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.15rem;
+  max-height: 11rem;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+.inspage-icon-cell.inspage-icon-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.3rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  cursor: pointer;
+}
+.inspage-icon-cell.inspage-icon-cell:hover {
+  border-color: var(--inspage-accent);
+}
+.inspage-icon-cell.inspage-icon-cell.is-active {
+  background: var(--inspage-accent);
+  border-color: var(--inspage-accent);
+  color: #fff;
+}
+.inspage-icon-cell i.bi { font-size: 14px; }
+
+/* 图标字段触发按钮：预览当前图标 + 名称 + 搜索图标，点开全局 Modal */
+.inspage-icon-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.3rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  cursor: pointer;
+  text-align: left;
+}
+.inspage-icon-trigger:hover { border-color: var(--inspage-accent); }
+.inspage-icon-trigger-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.25rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+}
+.inspage-icon-trigger-text { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.inspage-icon-trigger > i.bi { flex: 0 0 auto; opacity: 0.55; }
+
+/* 浮层 InputGroup 里的图标按钮：左侧灰底方块（Bootstrap InputGroup.Text 风格） */
+.inspage-slot-addon.inspage-slot-addon {
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  border-color: var(--bs-border-color, #dee2e6);
+  padding: 0;
+}
+.inspage-icon-trigger-compact.inspage-icon-trigger-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  min-height: calc(1.5em + 0.5rem + 2px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bs-secondary-color, #6c757d);
+}
+.inspage-icon-trigger-compact.inspage-icon-trigger-compact:hover { color: var(--inspage-accent); }
+
+/* 图标选择 Modal 层级：遮罩需盖住 Popover(1050)/格式工具栏(3000)/拖动 ghost(2000)，
+   窗口再高于遮罩。backdrop 是 portal 到 body 的独立节点，用 CSS 变量提升。 */
+.modal-backdrop {
+  --bs-backdrop-zindex: 4050;
+}
+.inspage-icon-modal.modal {
+  --bs-modal-zindex: 4100;
+  z-index: 4100;
+}
+
+/* 图标选择 Modal：搜索框固定在滚动区顶部，滚动 2000+ 图标时仍可输入 */
+.inspage-icon-modal .modal-body { padding-top: 0; }
+.inspage-icon-modal-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 1rem 0 0.75rem;
+  background: var(--bs-modal-bg, #fff);
+}
+
+/* 图标选择 Modal：纯图标小方格网格（完整 2000+ 图标，无文字名称），可滚动 */
+.inspage-icon-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+  gap: 0.35rem;
+}
+.inspage-icon-modal-cell.inspage-icon-modal-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.35rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.inspage-icon-modal-cell.inspage-icon-modal-cell:hover { border-color: var(--inspage-accent); }
+.inspage-icon-modal-cell.inspage-icon-modal-cell.is-active {
+  background: var(--inspage-accent-subtle);
+  border-color: var(--inspage-accent);
+  color: var(--inspage-accent);
+}
+
+/* 按钮样式选择：每个选项就是真实 Bootstrap btn 外观（实心 / 描边 / 链接） */
+.inspage-btnstyle-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.inspage-btnstyle-item.inspage-btnstyle-item {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+}
+/* 选中态：不改按钮本身的 Bootstrap 外观，只加一圈外描边高亮 */
+.inspage-btnstyle-item.inspage-btnstyle-item.is-active {
+  outline: 1px solid var(--inspage-accent);
+  outline-offset: 1px;
+}
+
+/* 内容浮层字段变多（文字/图标/链接/样式），限制高度并可滚动 */
+.inspage-slot-popover .popover-body {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+/* 拖动跟随的 ghost：仅一个图标方块，不显示文字（窄块里中文竖排很难看） */
+.inspage-drag-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.4rem;
+  background: var(--bs-body-bg, #fff);
+  box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  z-index: 2000;
+}
+
+/* —— offcanvas 打开时页面内容整体缩放，始终看到编辑区全貌（Bootstrap 无此行为，保留） ——
+   内容直接是 body 子级，用 zoom 作用于顶层块；padding 为 offcanvas 让位。
+   关键：过渡写在基础态（不是 open 态），开/关都有动画；时长与曲线对齐 Bootstrap
+   offcanvas 的 transform .3s ease-in-out，三者同步，不再一顿一顿。 */
+:root { --inspage-panel-transition: 0.3s ease-in-out; }
+
+body { transition: padding var(--inspage-panel-transition); }
+.inspage-section,
+.inspage-add-zone { transition: zoom var(--inspage-panel-transition); }
+
+body.inspage-aside-left-open { padding-left: 280px; }
+body.inspage-aside-right-open { padding-right: 320px; }
+
+body.inspage-aside-left-open .inspage-section,
+body.inspage-aside-right-open .inspage-section,
+body.inspage-aside-left-open .inspage-add-zone,
+body.inspage-aside-right-open .inspage-add-zone { zoom: 0.82; }
+
+body.inspage-aside-left-open.inspage-aside-right-open .inspage-section,
+body.inspage-aside-left-open.inspage-aside-right-open .inspage-add-zone { zoom: 0.7; }
+
+/* 尊重系统"减少动态效果"设置，与 Bootstrap offcanvas 一致 */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .inspage-section,
+  .inspage-add-zone { transition: none; }
+}
+
+/* —— 数据绑定面板 —— */
+.inspage-data-panel { font-size: 0.875rem; }
+.inspage-data-label {
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+  color: var(--bs-body-color, #212529);
+}
+.inspage-data-hint {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+  margin-top: 0.3rem;
+}
+.inspage-data-error { font-size: 0.75rem; word-break: break-all; }
+.inspage-data-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.inspage-data-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.3rem;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  cursor: grab;
+  user-select: none;
+}
+.inspage-data-chip:active { cursor: grabbing; }
+.inspage-data-chip-name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspage-data-chip-kind {
+  font-size: 0.7rem;
+  padding: 0 0.25rem;
+  border-radius: 0.2rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  color: var(--bs-secondary-color, #6c757d);
+}
+/* 已绑定字段行 */
+.inspage-bind-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+.inspage-bind-target { flex: 0 0 auto; min-width: 5rem; }
+.inspage-bind-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--inspage-accent);
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.8rem;
+}
+.inspage-bind-empty { flex: 1 1 auto; color: var(--bs-secondary-color, #6c757d); font-size: 0.75rem; }
+.inspage-bind-clear {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
+.inspage-bind-clear:hover { color: var(--inspage-accent); }
+/* 页面上字段的绑定落点标记 */
+.inspage-bindable { position: relative; display: inline-block; }
+.inspage-bindable.is-over {
+  outline: 1px dashed var(--inspage-accent);
+  outline-offset: 2px;
+}
+.inspage-bindable.is-bound > .inspage-direct-edit {
+  box-shadow: inset 0 -0.35rem 0 -0.2rem var(--inspage-accent-subtle);
+}
+.inspage-bind-badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--inspage-accent);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+}
+.inspage-slot.is-over { outline: 1px dashed var(--inspage-accent); outline-offset: 2px; }
+
+/* —— 组件面板：标准 / 动态组件标签页 —— */
+.inspage-palette-tabs .nav-link {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+}
+/* 复用卡片caption需要换行显示描述，覆盖通用 caption-block 的 nowrap */
+.inspage-reusable-caption {
+  white-space: normal;
+  text-align: left;
+}
+.inspage-reusable-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 复用描述：选组件时就能看到这个模板的用途；两行截断 */
+.inspage-reusable-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+  margin-top: 0.15rem;
+}
+.inspage-reusable-bound {
+  color: var(--inspage-accent);
+  font-size: 10px;
+  flex: 0 0 auto;
+}
+.inspage-palette-empty {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--bs-secondary-color, #6c757d);
+  padding: 0.75rem 0.25rem;
+}
+
+/* —— 图片上传字段：预览 + 上传按钮（URL 不再手填） —— */
+.inspage-image-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.inspage-image-preview {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.25rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--bs-secondary-color, #6c757d);
+}
+.inspage-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
