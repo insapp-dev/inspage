@@ -25,3 +25,14 @@ dist/
 # inspage 开发预览产物（运行时生成，非源码）
 inspage-staging.json
 inspage-uploads/
+
+# 非安装包内容：仓库只保留构成可发布 npm 包的文件
+# 保留：package.json / package-lock.json / tsconfig.json / tsup.config.ts / src/ / README.md / .gitignore
+# 以下移出版本库（本地文件保留）
+*.md
+!README.md
+.workbuddy/
+examples/
+index.html
+vite.config.ts
+assets/
