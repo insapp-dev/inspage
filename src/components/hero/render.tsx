@@ -105,7 +105,7 @@ export function renderHero(
             const icon = props[`button${i + 1}Icon`];
             const label = (
               <>
-                <BootstrapIcon name={icon} className="me-1" />
+                <BootstrapIcon name={icon} className="inspage-btn-icon me-1" />
                 <span>{text}</span>
               </>
             );

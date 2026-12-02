@@ -14,10 +14,12 @@
   --inspage-accent-subtle: #ffe0e3;
 }
 
-/* Bootstrap Icons 字体的 ::before 默认 vertical-align:-.125em，图标与文字混排时偏低。
-   改成 baseline 让图标字形上移对齐文字中心（图标与文本垂直居中）。
-   纯图标按钮用 flex 居中，不受影响。 */
-i.bi::before { vertical-align: baseline; }
+/* Bootstrap Icons 字体的 ::before 默认 vertical-align:-.125em，与文字混排时略偏低。
+   全局统一为 middle，保证纯图标（如添加区加号）在 flex 容器里垂直居中。
+   仅「按钮内与文字并排的图标」用 baseline 微调——见 .inspage-btn-icon，收窄范围，
+   避免影响其他图标。 */
+i.bi::before { vertical-align: middle; }
+i.bi.inspage-btn-icon::before { vertical-align: baseline; }
 
 /* offcanvas-body 是 offcanvas 的 flex 子项；min-height:0 让它能收缩，超长内容才会滚动 */
 .inspage-aside-body {
