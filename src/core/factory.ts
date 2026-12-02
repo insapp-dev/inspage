@@ -61,6 +61,14 @@ export const typedField = {
   /** Bootstrap 图标选择：值为图标名，空串表示无图标 */
   icon: (key: string, label: string, defaultVal = ''): FieldSchema =>
     ({ key, label, type: 'icon', default: defaultVal }),
+  /**
+   * 导航菜单组数组：值为 MenuGroup[]，每组一个标题 + 若干 {text,href} 链接。
+   * 设置面板用图标按钮增删组/链接，组件渲染时每组显示标题 + 纵向链接列表。
+   */
+  menuGroups: (key: string, label: string, defaultVal: Array<{
+    title: string;
+    links: Array<{ text: string; href: string }>;
+  }> = []): FieldSchema => ({ key, label, type: 'menu-groups', default: defaultVal as never }),
   /** Bootstrap 按钮样式选择：值为 variant（primary / outline-secondary / link…），选中后渲染为 btn CSS 类 */
   buttonStyle: (
     key: string,

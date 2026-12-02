@@ -8,8 +8,9 @@
  */
 import { defaultRegistry } from '../registry';
 import { heroComponents } from './hero';
+import { footerComponents } from './footers';
 
-export const builtinComponents = [...heroComponents];
+export const builtinComponents = [...heroComponents, ...footerComponents];
 
 /** 是否已完成内置组件注册 */
 let registered = false;
@@ -25,3 +26,7 @@ export function registerBuiltins(): void {
 
 export { heroComponents } from './hero';
 export { heroBlock } from './hero';
+export { footerComponents } from './footers';
+export {
+  footerBasic, footerSocial, footerCentered, footerColumns, footerNewsletter,
+} from './footers';

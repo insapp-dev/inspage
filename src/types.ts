@@ -76,7 +76,18 @@ export type FieldType =
   /** Bootstrap 按钮样式：用真实 btn/btn-outline-* 外观预览选择，值为 variant（如 primary / outline-primary） */
   | 'button-style'
   /** Bootstrap text-bg-* 背景色：主题色块点选，值为 variant（如 primary / light），空串表示无背景 */
-  | 'bg-variant';
+  | 'bg-variant'
+  /** 导航菜单组数组：每组一个标题 + 若干链接，用图标按钮增删组/链接 */
+  | 'menu-groups';
+
+/**
+ * 导航菜单组（多列 footer 用）：一个组 = 标题 + 链接列表。
+ * 链接文字/地址就地编辑，标题点文字直接改。
+ */
+export interface MenuGroup {
+  title: string;
+  links: Array<{ text: string; href: string }>;
+}
 
 export interface FieldSchema {
   /** 字段名，对应 props / style 的 key */
@@ -320,7 +331,7 @@ export interface ComponentDefinition {
   /** 简短说明：显示在组件选择器卡片上，让人一眼知道这个组件的用途 */
   description?: string;
   /** 组件分类（面板分组） */
-  category: 'layout' | 'content' | 'data';
+  category: 'layout' | 'content' | 'data' | 'footer';
   /** 语义标签：该组件在页面里用的 body 子级标签；默认 section，特殊组件声明 footer/nav 等。用户不可改 */
   tag?: ComponentTag;
   /** 图标（emoji 或字符，兼容旧调用；面板优先显示 thumbnail） */

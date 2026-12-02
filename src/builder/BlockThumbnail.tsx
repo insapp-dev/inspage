@@ -30,6 +30,37 @@ function Thumb({ kind }: { kind: ComponentThumbnail | undefined }) {
       </div>
     );
   }
+  if (kind === 'footer-basic' || kind === 'footer-social') {
+    return (
+      <div className="inspage-thumb-footer inspage-thumb-footer-row">
+        <Bar w="22%" h={3} />
+        <Bar w="18%" h={5} strong />
+        <Bar w="22%" h={3} />
+      </div>
+    );
+  }
+  if (kind === 'footer-centered') {
+    return (
+      <div className="inspage-thumb-footer inspage-thumb-footer-center">
+        <Bar w="60%" h={3} />
+        <Bar w="40%" h={3} />
+      </div>
+    );
+  }
+  if (kind === 'footer-columns' || kind === 'footer-newsletter') {
+    return (
+      <div className="inspage-thumb-footer inspage-thumb-footer-cols">
+        {[0, 1, 2, 3].map((i) => (
+          <div className="inspage-thumb-footer-col" key={i}>
+            <Bar w="70%" h={4} strong />
+            <Bar w="90%" h={2} />
+            <Bar w="80%" h={2} />
+            <Bar w="85%" h={2} />
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="inspage-thumb-center">
       <Bar w="70%" h={6} strong />

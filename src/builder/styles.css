@@ -819,3 +819,35 @@ body.inspage-aside-left-open.inspage-aside-right-open .inspage-add-zone { zoom: 
   height: 100%;
   object-fit: cover;
 }
+
+/* —— Footer 组件缩略图 —— */
+.inspage-thumb-footer { width: 100%; display: flex; }
+.inspage-thumb-footer-row { align-items: center; justify-content: space-between; gap: 4px; }
+.inspage-thumb-footer-center { flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.inspage-thumb-footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; align-items: start; }
+.inspage-thumb-footer-col { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* —— 图标按钮（纯图标、无文字）—— */
+.inspage-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem !important;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+/* —— 菜单组数组控件 —— */
+.inspage-menu-groups { display: flex; flex-direction: column; gap: 0.5rem; }
+.inspage-menu-group {
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.3rem;
+  padding: 0.5rem;
+  background: var(--bs-tertiary-bg, rgba(0,0,0,0.02));
+}
+.inspage-menu-group-head { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.4rem; }
+.inspage-menu-group-links { display: flex; flex-direction: column; gap: 0.25rem; }
+.inspage-menu-link-row { display: flex; align-items: center; gap: 0.25rem; }
+.inspage-menu-link-row .form-control { min-width: 0; flex: 1 1 0; font-size: 0.78rem; }
+.inspage-menu-add-link { margin-top: 0.4rem; align-self: flex-start; }
+.inspage-menu-add-group { align-self: center; }

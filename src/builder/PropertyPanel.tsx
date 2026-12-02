@@ -8,6 +8,7 @@ import { BootstrapIcon } from '../core/BootstrapIcon';
 import { useIconPicker } from './IconPickerContext';
 import { useImageUpload, ImageUploadSettings } from './ImageUploadContext';
 import { DataPanel } from './DataPanel';
+import { MenuGroupsControl } from './MenuGroupsControl';
 
 export interface PropertyPanelProps {
   node: ComponentNode | undefined;
@@ -442,6 +443,15 @@ export function FieldControl({
         </Form.Group>
       );
     }
+    case 'menu-groups':
+      // 导航菜单组数组：设置面板里用图标按钮增删组/链接，值直接是 MenuGroup[]。
+      // 多列 footer 用它替代固定数量的扁平字段。
+      return (
+        <Form.Group className="mb-3" key={field.key}>
+          <Form.Label className="d-block">{field.label}</Form.Label>
+          <MenuGroupsControl value={v} onChange={onChange} />
+        </Form.Group>
+      );
     case 'spacing': {
       // 间距组：V（Vertical 垂直）/ H（Horizontal 水平）两个数字输入合并成一组，
       // 显示顺序按 CSS 边距简写「垂直 水平」（如 padding: 1rem 2rem）。

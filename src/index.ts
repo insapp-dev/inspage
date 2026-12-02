@@ -40,6 +40,10 @@ export {
 // —— 预置组件（一个组件一个文件夹，components/ 下只放组件）——
 export { builtinComponents, registerBuiltins, heroComponents } from './components';
 export { heroBlock } from './components/hero';
+export { footerComponents } from './components/footers';
+export {
+  footerBasic, footerSocial, footerCentered, footerColumns, footerNewsletter,
+} from './components/footers';
 // —— 构建组件用的基础设施（core/，与编辑器、具体组件都解耦）——
 export { defineComponent, schema, group, field, content, typedField, makeId } from './core/factory';
 // —— Bootstrap 图标（通用能力：任意组件的 schema 声明 type='icon' 即可点选） ——
@@ -83,6 +87,7 @@ export type {
   FieldGroupSchema,
   PropsSchema,
   ContentSlot,
+  MenuGroup,
   EditorRenderContext,
   InspageBuilderProps,
   InspectorBuilderProps,

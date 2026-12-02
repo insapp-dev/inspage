@@ -760,6 +760,9 @@ export function InspageBuilder({
   const editorCtx: RenderContext = { ...ctx, resolveBindingData };
 
   const defs = registry.list();
+  // 页脚分组独立于标准组件；标准 tab 不重复显示 footer 分类
+  const standardDefs = defs.filter((d) => d.category !== 'footer');
+  const footerDefs = defs.filter((d) => d.category === 'footer');
   // 动态组件面板：内容完全来自 host 注入的全站模板，与当前页面树无关
   const reusableNodes = reusableComponents;
 
@@ -785,7 +788,14 @@ export function InspageBuilder({
           <Tabs defaultActiveKey="standard" id="inspage-palette-tabs" className="inspage-palette-tabs mb-2">
             <Tab eventKey="standard" title="标准组件">
               <div className="inspage-palette-grid">
-                {defs.map((def) => (
+                {standardDefs.map((def) => (
+                  <PaletteItem key={def.type} def={def} onAdd={(type) => handleAdd(type)} />
+                ))}
+              </div>
+            </Tab>
+            <Tab eventKey="footer" title="页脚">
+              <div className="inspage-palette-grid">
+                {footerDefs.map((def) => (
                   <PaletteItem key={def.type} def={def} onAdd={(type) => handleAdd(type)} />
                 ))}
               </div>
