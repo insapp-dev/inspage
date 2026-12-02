@@ -13,21 +13,30 @@ export function renderFooterSocial(
   ctx: RenderContext,
 ): React.ReactNode {
   return (
-    <div
-      className={mergeClasses(
-        'd-flex flex-wrap justify-content-between align-items-center py-3 gap-3 border-top',
-        ...styleToClasses(style),
-      )}
-    >
-      <div className="col-md-4 d-flex align-items-center">
-        <Brand ctx={ctx} props={props} slot={brandSlot} iconSize={24} className="text-muted text-decoration-none lh-1 d-inline-flex align-items-center me-2" />
-        <span className="mb-0 text-muted">
-          <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
-        </span>
+    <>
+      <hr />
+      <div
+        className={mergeClasses(
+          'd-flex flex-wrap justify-content-between align-items-center py-3 gap-3',
+          ...styleToClasses(style),
+        )}
+      >
+        <div className="col-md-4 d-flex align-items-center">
+          <Brand
+            ctx={ctx}
+            props={props}
+            slot={brandSlot}
+            iconSize={24}
+            className="text-muted text-decoration-none lh-1 d-inline-flex align-items-center me-2"
+          />
+          <span className="mb-0 text-muted">
+            <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
+          </span>
+        </div>
+        <div className="col-md-4 d-flex justify-content-end">
+          <SocialLinks ctx={ctx} props={props} slots={socialSlots} />
+        </div>
       </div>
-      <div className="col-md-4 d-flex justify-content-end">
-        <SocialLinks ctx={ctx} props={props} slots={socialSlots} />
-      </div>
-    </div>
+    </>
   );
 }

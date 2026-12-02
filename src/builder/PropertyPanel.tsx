@@ -6,7 +6,7 @@ import { BOOTSTRAP_COLOR_VARS, BG_VARIANTS } from '../core/styleUtils';
 import { BOOTSTRAP_ICONS } from '../core/bootstrapIcons';
 import { BootstrapIcon } from '../core/BootstrapIcon';
 import { useIconPicker } from './IconPickerContext';
-import { useImageUpload, ImageUploadSettings } from './ImageUploadContext';
+import { useImageUpload } from './ImageUploadContext';
 import { DataPanel } from './DataPanel';
 import { MenuGroupsControl } from './MenuGroupsControl';
 
@@ -171,7 +171,7 @@ export function FieldControl({
       );
     }
     case 'image': {
-      // 图片一律走上传：接口地址在「编辑器设置」里统一配置，上传服务由程序主体提供。
+      // 图片一律走上传：接口由程序主体实例化编辑器时通过 imageUpload 参数注入，前台不改配置。
       // 这里不再提供手填 URL 的输入框；已有地址只作预览展示。
       const url = String(v || '');
       const enabled = Boolean(imageUpload?.enabled);
@@ -227,7 +227,7 @@ export function FieldControl({
             </div>
           </div>
           {!enabled ? (
-            <Form.Text className="text-body-secondary d-block">请先在「编辑器设置」中配置上传接口。</Form.Text>
+            <Form.Text className="text-body-secondary d-block">上传接口未配置：由网站程序在实例化编辑器时注入。</Form.Text>
           ) : null}
           {uploadError ? (
             <Alert variant="danger" className="py-1 px-2 mt-2 mb-0 small">{uploadError}</Alert>
@@ -573,24 +573,31 @@ function SchemaFields({
   values,
   onChange,
   emptyText = '（该组件无可配置项）',
+  insert,
 }: {
   schema: ComponentDefinition['propsSchema'] | undefined;
   values: Record<string, unknown>;
   onChange: (key: string, v: unknown) => void;
   emptyText?: string;
+  /** 在指定字段前插入一个自定义控件（如「容器宽度」，数据源不在 schema 里） */
+  insert?: { beforeField: string; node: React.ReactNode };
 }) {
   // 只显示组件自身形态字段；scope=content 的内容字段由浮层 / 就地输入编辑
   const groups = (schema?.groups ?? [])
     .map((g) => ({ ...g, fields: g.fields.filter((f) => f.scope !== 'content') }))
     .filter((g) => g.fields.length > 0);
-  if (!groups.length) return <div className="text-body-secondary small">{emptyText}</div>;
+  const hasInsert = Boolean(insert && groups.some((g) => g.fields.some((f) => f.key === insert.beforeField)));
+  if (!groups.length && !hasInsert) return <div className="text-body-secondary small">{emptyText}</div>;
   return (
     <>
       {groups.map((g, gi) => (
         <div key={gi}>
           {gi > 0 ? <hr className="my-3" /> : null}
           {g.fields.map((f) => (
-            <FieldControl key={f.key} field={f} value={values[f.key]} onChange={(v) => onChange(f.key, v)} />
+            <React.Fragment key={f.key}>
+              {insert?.beforeField === f.key ? insert.node : null}
+              <FieldControl field={f} value={values[f.key]} onChange={(v) => onChange(f.key, v)} />
+            </React.Fragment>
           ))}
         </div>
       ))}
@@ -649,36 +656,41 @@ export function PropertyPanel({
   onToggleReusable,
 }: PropertyPanelProps) {
   const hasNode = Boolean(node && definition);
+  // 「容器宽度」数据源是 node.containerMode（不在 style schema 里），作为自定义控件
+  // 插进样式 schema 的「间距」组、排在「内边距」之前，与内边距同组。
+  const containerWidthControl = (
+    <Form.Group className="mb-3">
+      <Form.Label>容器宽度</Form.Label>
+      <Form.Select
+        value={node?.containerMode ?? 'container'}
+        onChange={(e) => node && onChange({ containerMode: e.target.value as ContainerMode })}
+      >
+        {CONTAINER_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </Form.Select>
+    </Form.Group>
+  );
   return (
     <div className="inspage-panel-body p-3 h-100 overflow-auto">
       <Tabs defaultActiveKey="component" className="mb-3">
         <Tab eventKey="component" title="组件设置">
           {hasNode ? (
             <>
-              <Form.Group className="mb-3 mt-3">
-                <Form.Label>容器宽度</Form.Label>
-                <Form.Select
-                  value={node!.containerMode ?? 'container'}
-                  onChange={(e) => onChange({ containerMode: e.target.value as ContainerMode })}
-                >
-                  {CONTAINER_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
-
-              <hr className="my-3" />
-              <SchemaFields
-                schema={definition!.propsSchema}
-                values={node!.props}
-                onChange={(key, v) => onChange({ props: { [key]: v } })}
-              />
+              <div className="mt-3">
+                <SchemaFields
+                  schema={definition!.propsSchema}
+                  values={node!.props}
+                  onChange={(key, v) => onChange({ props: { [key]: v } })}
+                />
+              </div>
 
               <hr className="my-3" />
               <SchemaFields
                 schema={definition!.styleSchema}
                 values={node!.style}
                 onChange={(key, v) => onChange({ style: { [key]: v } })}
+                insert={{ beforeField: 'padding', node: containerWidthControl }}
               />
 
               <hr className="my-3" />
@@ -720,11 +732,6 @@ export function PropertyPanel({
           )}
         </Tab>
 
-        <Tab eventKey="editor" title="编辑器设置">
-          <div className="pt-3">
-            <ImageUploadSettings />
-          </div>
-        </Tab>
       </Tabs>
     </div>
   );

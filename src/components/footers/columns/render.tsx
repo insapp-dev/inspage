@@ -14,22 +14,25 @@ export function renderFooterColumns(
 ): React.ReactNode {
   const groups: MenuGroup[] = Array.isArray(props.menuGroups) ? (props.menuGroups as MenuGroup[]) : [];
   return (
-    <div className={mergeClasses('py-5 border-top', ...styleToClasses(style))}>
-      <div className="row row-cols-1 row-cols-sm-2 row-cols-md-5 g-4">
-        <div className="col mb-3">
-          <Brand ctx={ctx} props={props} slot={brandSlot} iconSize={40} className="d-inline-flex align-items-center mb-3 link-dark text-decoration-none" />
-          <p className="text-muted mb-0">
-            <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
-          </p>
-        </div>
-        {/* 空列占位，对齐官方 row-cols-md-5 的留白；组数增多时自动换行 */}
-        <div className="col mb-3 d-none d-md-block" />
-        {groups.map((group, gi) => (
-          <div className="col mb-3" key={gi}>
-            <MenuGroupArrayView ctx={ctx} groups={[group]} />
+    <>
+      <hr />
+      <div className={mergeClasses('py-5', ...styleToClasses(style))}>
+        <div className="row row-cols-1 row-cols-sm-2 row-cols-md-5 g-4">
+          <div className="col mb-3">
+            <Brand ctx={ctx} props={props} slot={brandSlot} iconSize={40} className="d-inline-flex align-items-center mb-3 link-dark text-decoration-none" />
+            <p className="text-muted mb-0">
+              <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
+            </p>
           </div>
-        ))}
+          {/* 空列占位，对齐官方 row-cols-md-5 的留白；组数增多时自动换行 */}
+          <div className="col mb-3 d-none d-md-block" />
+          {groups.map((group, gi) => (
+            <div className="col mb-3" key={gi}>
+              <MenuGroupArrayView ctx={ctx} groups={[group]} />
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

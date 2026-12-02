@@ -198,7 +198,11 @@ function NodeContent({
   ctx: RenderContext;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
-  onInlineChange: (id: string, patch: { props: Record<string, unknown> }) => void;
+  onInlineChange: (id: string, patch: {
+    props?: Record<string, unknown>;
+    removeProps?: string[];
+    swapBindingKeys?: Array<[string, string]>;
+  }) => void;
   onUnbind: (id: string, fieldKey: string) => void;
   openSlotKey?: string | null;
   setOpenSlotKey?: (update: string | null | ((prev: string | null) => string | null)) => void;
@@ -239,12 +243,27 @@ function NodeContent({
     ...def.propsSchema.groups.flatMap((g) => g.fields),
     ...(def.styleSchema?.groups.flatMap((g) => g.fields) ?? []),
   ];
+  const selected = selectedId === node.id;
   const nodeCtx: RenderContext = {
     ...ctx,
-    editor: {
+    // 只有被选中的组件才进入编辑态；未选中一律不传 editor，组件按正式渲染输出即时预览。
+    // 这层统一收口对所有内置组件与用户注入组件都生效，不必各组件自己判断。
+    editor: selected ? {
       nodeId: node.id,
-      selected: selectedId === node.id,
+      selected: true,
       setField: (key, value) => onInlineChange(node.id, { props: { [key]: value } }),
+      setFields: (patch, remove) => onInlineChange(node.id, { props: patch, removeProps: remove }),
+      removeFields: (keys) => onInlineChange(node.id, { removeProps: keys }),
+      swapFields: (a, b) => {
+        const props: Record<string, unknown> = {};
+        const swapBindingKeys: Array<[string, string]> = [];
+        for (let i = 0; i < a.length; i += 1) {
+          props[a[i]] = node.props?.[b[i]];
+          props[b[i]] = node.props?.[a[i]];
+          swapBindingKeys.push([a[i], b[i]]);
+        }
+        onInlineChange(node.id, { props, swapBindingKeys });
+      },
       fields: allFields,
       openSlotKey,
       setOpenSlotKey,
@@ -254,7 +273,7 @@ function NodeContent({
           )
         : undefined,
       onUnbindField: (fieldKey) => onUnbind(node.id, fieldKey),
-    },
+    } : undefined,
   };
   return <>{def.render(props, style, children, nodeCtx)}</>;
 }
@@ -282,7 +301,11 @@ function BodySection({
   onDelete: (id: string) => void;
   onClone: (id: string) => void;
   onOpenSettings: (id: string) => void;
-  onInlineChange: (id: string, patch: { props: Record<string, unknown> }) => void;
+  onInlineChange: (id: string, patch: {
+    props?: Record<string, unknown>;
+    removeProps?: string[];
+    swapBindingKeys?: Array<[string, string]>;
+  }) => void;
   onUnbind: (id: string, fieldKey: string) => void;
   registry: ComponentRegistryLike;
   ctx: RenderContext;
@@ -300,8 +323,13 @@ function BodySection({
     data: { dropType: 'section', index, position: 'after' } satisfies DropData,
   });
   const Tag = (node.tag ?? 'section') as React.ElementType;
-  const className = `inspage-section ${selected ? 'is-selected' : ''}`;
-  const containerClass = node.containerMode ?? 'container';
+  // 背景填充目标：默认给内层 .container；选「区块」时给外层语义标签（.inspage-section）。
+  // 颜色走 Bootstrap text-bg-*，背景图 / 间距走内联样式，二者始终落在同一层。
+  const bgOnSection = node.style?.bgTarget === 'section';
+  const bgClass = styleToBgClass(node.style);
+  const bgStyle = styleToHostStyle(node.style);
+  const className = `inspage-section ${selected ? 'is-selected' : ''} ${bgOnSection ? bgClass : ''}`.trim();
+  const containerClass = `${node.containerMode ?? 'container'} ${bgOnSection ? '' : bgClass}`.trim();
   const inner = (
     <>
       <div ref={setTopRef} className={`inspage-drop-half inspage-drop-half-top ${isOverTop ? 'is-over' : ''}`} />
@@ -316,8 +344,8 @@ function BodySection({
         <IconButton icon="trash" variant="outline-danger" onClick={() => onDelete(node.id)} />
       </div>
       <div
-        className={`${containerClass} ${styleToBgClass(node.style)}`.trim()}
-        style={styleToHostStyle(node.style)}
+        className={containerClass}
+        style={bgOnSection ? undefined : bgStyle}
       >
         {def ? (
           <NodeContent
@@ -341,6 +369,7 @@ function BodySection({
     Tag,
     {
       className,
+      style: bgOnSection ? bgStyle : undefined,
       'data-node-id': node.id,
       onClick: () => onSelect(node.id),
     },
@@ -381,7 +410,6 @@ export function InspageBuilder({
   reusableComponents = [],
   onReusableComponentsChange,
   imageUpload,
-  onImageUploadChange,
   components = [],
   registry: registryProp = defaultRegistry,
 }: InspageBuilderProps) {
@@ -569,11 +597,31 @@ export function InspageBuilder({
 
   const handleUnbind = (id: string, fieldKey: string) => applyBinding(id, fieldKey, null);
 
-  const handleInlineChange = (id: string, patch: { props: Record<string, unknown> }) => {
+  const handleInlineChange = (
+    id: string,
+    patch: {
+      props?: Record<string, unknown>;
+      removeProps?: string[];
+      swapBindingKeys?: Array<[string, string]>;
+    },
+  ) => {
     const tree = treeRef.current;
     const node = findNode(tree, id);
     if (!node) return;
-    commitTree(updateNode(tree, id, { props: { ...(node.props ?? {}), ...patch.props } }));
+    const props = { ...(node.props ?? {}), ...(patch.props ?? {}) };
+    for (const key of patch.removeProps ?? []) delete props[key];
+    const nodePatch: Parameters<typeof updateNode>[2] = { props };
+    if (patch.swapBindingKeys?.length) {
+      const bindings = { ...(node.dataConfig?.bindings ?? {}) };
+      for (const [x, y] of patch.swapBindingKeys) {
+        const bx = bindings[x];
+        const by = bindings[y];
+        if (bx) bindings[y] = bx; else delete bindings[y];
+        if (by) bindings[x] = by; else delete bindings[x];
+      }
+      nodePatch.dataConfig = { ...(node.dataConfig ?? {}), bindings };
+    }
+    commitTree(updateNode(tree, id, nodePatch));
   };
 
   const handleAdd = (type: string, parentId?: string, index?: number) => {
@@ -760,9 +808,16 @@ export function InspageBuilder({
   const editorCtx: RenderContext = { ...ctx, resolveBindingData };
 
   const defs = registry.list();
-  // 页脚分组独立于标准组件；标准 tab 不重复显示 footer 分类
-  const standardDefs = defs.filter((d) => d.category !== 'footer');
-  const footerDefs = defs.filter((d) => d.category === 'footer');
+  // 标准组件按 category 分组展示；footer 只是标准组件里的一个分组，不再单独占一个标签页
+  const categoryOrder: Array<{ key: ComponentDefinition['category']; label: string }> = [
+    { key: 'layout', label: '布局' },
+    { key: 'content', label: '内容' },
+    { key: 'data', label: '数据' },
+    { key: 'footer', label: '页脚' },
+  ];
+  const groupedDefs = categoryOrder
+    .map(({ key, label }) => ({ key, label, defs: defs.filter((def) => def.category === key) }))
+    .filter((group) => group.defs.length > 0);
   // 动态组件面板：内容完全来自 host 注入的全站模板，与当前页面树无关
   const reusableNodes = reusableComponents;
 
@@ -787,18 +842,16 @@ export function InspageBuilder({
         <div className="offcanvas-body p-2 inspage-aside-body">
           <Tabs defaultActiveKey="standard" id="inspage-palette-tabs" className="inspage-palette-tabs mb-2">
             <Tab eventKey="standard" title="标准组件">
-              <div className="inspage-palette-grid">
-                {standardDefs.map((def) => (
-                  <PaletteItem key={def.type} def={def} onAdd={(type) => handleAdd(type)} />
-                ))}
-              </div>
-            </Tab>
-            <Tab eventKey="footer" title="页脚">
-              <div className="inspage-palette-grid">
-                {footerDefs.map((def) => (
-                  <PaletteItem key={def.type} def={def} onAdd={(type) => handleAdd(type)} />
-                ))}
-              </div>
+              {groupedDefs.map((group) => (
+                <section key={group.key} className="inspage-palette-group">
+                  <h6 className="inspage-palette-group-title">{group.label}</h6>
+                  <div className="inspage-palette-grid">
+                    {group.defs.map((def) => (
+                      <PaletteItem key={def.type} def={def} onAdd={(type) => handleAdd(type)} />
+                    ))}
+                  </div>
+                </section>
+              ))}
             </Tab>
             <Tab eventKey="reusable" title={`动态组件${reusableNodes.length ? ` (${reusableNodes.length})` : ''}`}>
               {reusableNodes.length ? (
@@ -882,7 +935,7 @@ export function InspageBuilder({
 
   const content = (
     <DataBindingProvider value={bindingApi}>
-      <ImageUploadProvider value={imageUpload} onChange={onImageUploadChange}>
+      <ImageUploadProvider value={imageUpload}>
       <IconPickerProvider>
         <DndContext
           sensors={sensors}

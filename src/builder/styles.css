@@ -183,16 +183,26 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
   text-overflow: ellipsis;
 }
 
-/* 页面顶层：body 直接子级的语义标签。选中提示用 outline（不侵入布局，Bootstrap 无对应 utility） */
+/* 页面顶层：body 直接子级的语义标签。宽度始终 100%、零外边距，section 上下紧挨；
+   组件间距只由内层 .container 的内边距控制，背景不会出现无元素覆盖的空白。
+   选中提示用 outline（不侵入布局，Bootstrap 无对应 utility） */
 .inspage-section {
   position: relative;
   display: block;
+  width: 100%;
+  margin: 0;
   outline: 1px dashed transparent;
   outline-offset: -1px;
   transition: outline-color 0.12s ease;
 }
 
-.inspage-section:hover { outline-color: var(--bs-gray-400, #adb5bd); }
+/* 横线：hr 用负 gutter 抵消 .container 左右内边距，铺满整个 section 宽度（通栏分割线）。
+   Bootstrap 默认 hr 是 margin:1rem 0，这里只覆盖横向值；纵向 1rem 与 color/border 沿用官方 reboot。 */
+.inspage-section hr {
+  margin: 1rem calc(var(--bs-gutter-x) * -.5);
+}
+
+/* 未选中组件不显示任何编辑态轮廓；hover 也不给高亮，保持即时预览原样 */
 .inspage-section.is-selected { outline: 1px solid var(--inspage-accent); }
 
 /* 拖动插入指示：上/下半区各占一半，命中时在对应边缘画一条强调色细线 */
@@ -303,7 +313,7 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
   min-height: 0;
 }
 
-.inspage-direct-edit:hover {
+.inspage-section.is-selected .inspage-direct-edit:hover {
   outline-color: rgba(252, 54, 71, 0.45);
 }
 
@@ -405,6 +415,9 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
   font-size: 0.85rem;
 }
 
+/* 品牌图片：宽度高度由组件定义给出，这里只保证 flex 布局下不被压扁 */
+.inspage-brand-img { display: inline-block; flex: 0 0 auto; }
+
 /* 内容槽：点击按钮 / 图片 / 条目弹出 Popover 编辑（Bootstrap 无对应能力，保留） */
 .inspage-slot {
   display: inline-block;
@@ -417,7 +430,7 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
   display: block;
 }
 
-.inspage-slot:hover {
+.inspage-section.is-selected .inspage-slot:hover {
   outline: 1px dashed rgba(252, 54, 71, 0.55);
   outline-offset: 3px;
 }
@@ -425,6 +438,11 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
 .inspage-slot-popover {
   max-width: min(320px, 90vw);
   width: 300px;
+}
+/* 链接列表多了排序按钮，浮层放宽一些 */
+.inspage-slot-popover-links {
+  max-width: min(380px, 92vw);
+  width: 360px;
 }
 
 .inspage-slot-popover .popover-body {
@@ -441,7 +459,7 @@ i.bi.inspage-btn-icon::before { vertical-align: baseline; }
   cursor: pointer;
 }
 
-.inspage-node:hover { border-color: var(--bs-border-color, #dee2e6); }
+.inspage-section.is-selected .inspage-node:hover { border-color: var(--bs-border-color, #dee2e6); }
 .inspage-node.is-selected { border-color: var(--inspage-accent); background: rgba(252, 54, 71, 0.03); }
 .inspage-node.is-over { border-color: var(--bs-success, #198754); background: rgba(25, 135, 84, 0.05); }
 
@@ -759,6 +777,19 @@ body.inspage-aside-left-open.inspage-aside-right-open .inspage-add-zone { zoom: 
   font-size: 0.85rem;
   padding: 0.35rem 0.5rem;
 }
+/* 标准组件内部按用途分组；页脚是其中一个分组，不占独立标签页 */
+.inspage-palette-group + .inspage-palette-group {
+  margin-top: 1rem;
+}
+.inspage-palette-group-title {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color, #6c757d);
+}
 /* 复用卡片caption需要换行显示描述，覆盖通用 caption-block 的 nowrap */
 .inspage-reusable-caption {
   white-space: normal;
@@ -838,6 +869,7 @@ body.inspage-aside-left-open.inspage-aside-right-open .inspage-add-zone { zoom: 
 }
 
 /* —— 菜单组数组控件 —— */
+.inspage-link-items { display: flex; flex-direction: column; gap: 0.25rem; }
 .inspage-menu-groups { display: flex; flex-direction: column; gap: 0.5rem; }
 .inspage-menu-group {
   border: 1px solid var(--bs-border-color, #dee2e6);

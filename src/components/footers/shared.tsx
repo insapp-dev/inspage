@@ -10,6 +10,7 @@ import type {
 } from '../../types';
 import { content, field, schema } from '../../core/factory';
 import { baseStyleSchemaGroups } from '../../core/styleUtils';
+import { collectLinkItems } from '../../core/linkItems';
 import { EditableSlot } from '../../core/EditableSlot';
 import { BootstrapIcon } from '../../core/BootstrapIcon';
 
@@ -48,17 +49,18 @@ export function makeLinkFields(
   return out;
 }
 
-/** 生成 n 个链接的内容槽：文字 + 地址合并成一个 InputGroup */
-export function makeLinkSlots(prefix: string, count: number, label: string): ContentSlot[] {
-  return Array.from({ length: count }, (_, i) => {
-    const n = i + 1;
-    return {
-      key: `${prefix}${n}`,
-      label: `${label} ${n}`,
-      fields: [`${prefix}${n}Text`, `${prefix}${n}Href`],
-      inputGroups: [[`${prefix}${n}Text`, `${prefix}${n}Href`]],
-    };
-  });
+/**
+ * 生成一个「整组导航」内容槽：同前缀的扁平链接字段当列表处理。
+ * 编辑器浮层提供加号 / 删除按钮，文字与地址各占独立输入框（不再 InputGroup）。
+ * count 仅用于兼容旧调用签名，实际条目数由 props 中现有字段决定。
+ */
+export function makeLinkSlots(prefix: string, _count: number, label: string): ContentSlot[] {
+  return [{
+    key: `${prefix}Links`,
+    label,
+    fields: [],
+    repeatable: { prefix, label, defaultHref: '#' },
+  }];
 }
 
 /** 生成 n 个社交图标的内容字段（图标 + 链接） */
@@ -114,14 +116,14 @@ export function socialBindTargets(prefix: string, count: number): BindTarget[] {
   return out;
 }
 
-/** Footer 共享样式 schema：间距 + 背景；padding 默认空，保留官方 py-* 结构类 */
+/** Footer 共享样式 schema：间距 + 背景；垂直内边距默认 3（Bootstrap spacer 3 = 1rem） */
 export function footerStyleSchema(): PropsSchema {
   const [spacing, background] = baseStyleSchemaGroups();
   return schema([
     {
       ...spacing,
       fields: (spacing.fields as FieldSchema[]).map((f: FieldSchema) =>
-        f.key === 'padding' ? { ...f, default: { x: '', y: '' } } : f,
+        f.key === 'padding' ? { ...f, default: { x: '', y: '3' } } : f,
       ),
     },
     background,
@@ -156,39 +158,40 @@ function LinkLabel({
   );
 }
 
-/** 一组导航链接：<ul class="nav">…<li><a>…</a></li>…</ul>，每项可点开内容槽编辑 */
+/**
+ * 一组导航链接：整组共用一个可增删内容槽。
+ * 未选中时纯渲染；选中后点任意一项打开浮层，浮层里用加号/删除管理整组链接。
+ */
 export function NavLinks({
   ctx,
   props,
-  slots,
+  slot,
   className = 'nav',
   itemClassName = 'nav-item',
-  linkClassName = 'nav-link px-2 text-muted',
+  linkClassName = 'nav-link px-2 text-reset',
 }: {
   ctx: RenderContext;
   props: Record<string, unknown>;
-  slots: ContentSlot[];
+  slot: ContentSlot;
   className?: string;
   itemClassName?: string;
   linkClassName?: string;
 }) {
-  return (
+  const prefix = slot.repeatable?.prefix ?? 'nav';
+  const items = collectLinkItems(props, prefix);
+  const list = (
     <ul className={className}>
-      {slots.map((slot) => {
-        const text = String(props[`${slot.key}Text`] ?? '');
-        const href = props[`${slot.key}Href`];
-        return (
-          <li className={itemClassName} key={slot.key}>
-            <EditableSlot ctx={ctx} slot={slot} values={props}>
-              <LinkLabel href={href} ctx={ctx} className={linkClassName}>
-                {text}
-              </LinkLabel>
-            </EditableSlot>
-          </li>
-        );
-      })}
+      {items.map((item) => (
+        <li className={itemClassName} key={item.index}>
+          <LinkLabel href={item.href} ctx={ctx} className={linkClassName}>
+            {item.text}
+          </LinkLabel>
+        </li>
+      ))}
     </ul>
   );
+  if (!ctx.editor) return list;
+  return <EditableSlot ctx={ctx} slot={slot} values={props}>{list}</EditableSlot>;
 }
 
 /** 一组社交图标：<ul class="list-unstyled d-flex">…<li><a><i class="bi">…》，每项可编辑图标与链接 */
@@ -267,8 +270,10 @@ export function MenuGroupArrayView({
 }
 
 /**
- * 品牌标识：Bootstrap 图标 + 文字，可点开内容槽编辑图标/文字/链接。
- * 编辑态不跳转，正式渲染包 <a>。
+ * 品牌标识：图片 + 文字，可点开内容槽编辑图片/文字/链接。
+ * 图片走 host 注入的上传接口（type: 'image'），不再依赖 Bootstrap 图标库——
+ * 站点自己的 logo / favicon 不会被 Bootstrap Icons 收录。
+ * iconField 保留旧字段名，实际存的是图片 URL。
  */
 export function Brand({
   ctx,
@@ -289,9 +294,17 @@ export function Brand({
   iconSize?: number;
   className?: string;
 }) {
+  const imageUrl = String(props[iconField] ?? '');
   const inner = (
     <>
-      <BootstrapIcon name={props[iconField]} size={iconSize} className="me-2" />
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt=""
+          className="inspage-brand-img me-2"
+          style={{ width: iconSize, height: iconSize, objectFit: 'contain' }}
+        />
+      ) : null}
       <span>{String(props[textField] ?? '')}</span>
     </>
   );

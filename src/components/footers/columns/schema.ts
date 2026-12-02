@@ -13,7 +13,7 @@ const DEFAULT_GROUPS: MenuGroup[] = [
 
 export const propsSchema = schema([
   group('内容', [
-    content(typedField.icon('brandIcon', '品牌图标', 'bootstrap')),
+    content(typedField.image('brandIcon', '品牌图片', '')),
     content(field('brandText', '品牌名称', 'Company')),
     content(field('brandHref', '品牌链接', '/')),
     content(field('copyright', '版权文字', '© 2026')),
@@ -25,7 +25,6 @@ export const brandSlot = {
   key: 'brand',
   label: '品牌标识',
   fields: ['brandIcon', 'brandText', 'brandHref'],
-  inputGroups: [['brandIcon', 'brandText']],
 };
 
 export const contentSlots = [brandSlot];
@@ -34,6 +33,7 @@ export const inlineTextEditFields = ['copyright'];
 const kinds: DataFieldKind[] = ['text', 'html'];
 export const bindTargets = [
   { field: 'copyright', label: '版权文字', accept: kinds },
+  { field: 'brandIcon', label: '品牌图片', accept: ['image'] as DataFieldKind[] },
   { field: 'brandText', label: '品牌名称', accept: kinds },
   { field: 'brandHref', label: '品牌链接', accept: ['link'] as DataFieldKind[] },
 ];

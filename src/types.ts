@@ -152,6 +152,19 @@ export interface ContentSlot {
    * 每个子数组是一组字段 key；组内字段以 compact 模式渲染（无 label / mb-3）。
    */
   inputGroups?: string[][];
+  /**
+   * 可增删的扁平链接列表（如 nav1Text/nav1Href）。
+   * 设置后该槽不再按固定 fields 渲染，而是把同前缀的链接当列表：
+   * 加号追加一对字段、每项删除按钮移除一对字段，文字与链接分成独立输入框。
+   */
+  repeatable?: {
+    /** props key 前缀，如 nav → nav1Text / nav1Href */
+    prefix: string;
+    /** 浮层显示名 */
+    label: string;
+    /** 新增链接时的默认地址 */
+    defaultHref?: string;
+  };
   /** 浮层标题下的一句话说明（可选） */
   hint?: string;
 }
@@ -225,8 +238,8 @@ export interface ComponentDataConfig {
 }
 
 /**
- * 图片上传接口配置：由程序主体在编辑器设置里注入。
- * 包内不实现上传服务，只负责按此配置发起上传并把返回的 URL 写回字段。
+ * 图片上传接口配置：由程序主体在实例化编辑器时通过参数注入（后台/宿主侧）。
+ * 包内不实现上传服务，也不提供前台配置 UI，只负责按此配置上传并把返回的 URL 写回字段。
  */
 export interface ImageUploadConfig {
   /** 上传接口地址；为空表示未配置，上传按钮不可用 */
@@ -271,6 +284,12 @@ export interface EditorRenderContext {
   selected: boolean;
   /** 更新一个 props 字段（值可为文字、选项值等任意类型） */
   setField: (key: string, value: unknown) => void;
+  /** 一次写入多个字段；remove 里的 key 同时删除（用于列表增删） */
+  setFields?: (patch: Record<string, unknown>, remove?: string[]) => void;
+  /** 删除若干 props 字段 */
+  removeFields?: (keys: string[]) => void;
+  /** 交换两组字段的值与绑定元信息（列表排序用，保持绑定跟着位置走） */
+  swapFields?: (a: string[], b: string[]) => void;
   /** 当前组件的字段 schema：内容浮层据此渲染字段控件 */
   fields?: FieldSchema[];
   /**
@@ -425,8 +444,6 @@ export interface InspageBuilderProps {
    * 上传服务本身由程序主体实现；这里只保存接口地址与解析约定。
    */
   imageUpload?: ImageUploadConfig;
-  /** 上传接口配置变更时通知 host 持久化 */
-  onImageUploadChange?: (config: ImageUploadConfig) => void;
   /**
    * 用户扩展组件（站点级，由程序主体从自己项目的组件目录 import 后注入）。
    * 与内置组件走同一套 ComponentDefinition 协议；同名 type 覆盖内置组件，便于定制替换。

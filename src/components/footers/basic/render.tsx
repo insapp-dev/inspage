@@ -13,23 +13,37 @@ export function renderFooterBasic(
   ctx: RenderContext,
 ): React.ReactNode {
   return (
-    <div
-      className={mergeClasses(
-        'd-flex flex-wrap justify-content-between align-items-center py-3 gap-3 border-top',
-        ...styleToClasses(style),
-      )}
-    >
-      <div className="col-md-4 mb-0 text-muted">
-        <EditableField ctx={ctx} field="copyright">
-          {String(props.copyright ?? '')}
-        </EditableField>
+    <>
+      <hr />
+      <div
+        className={mergeClasses(
+          'd-flex flex-wrap justify-content-between align-items-center py-3',
+          ...styleToClasses(style),
+        )}
+      >
+        <div className="col-md-4 mb-0 text-reset">
+          <EditableField ctx={ctx} field="copyright">
+            {String(props.copyright ?? '')}
+          </EditableField>
+        </div>
+        <div className="col-md-4 d-flex align-items-center justify-content-center">
+          <Brand
+            ctx={ctx}
+            props={props}
+            slot={brandSlot}
+            className="text-reset text-decoration-none d-inline-flex align-items-center"
+          />
+        </div>
+        <div className="col-md-4 d-flex justify-content-end">
+          <NavLinks
+            ctx={ctx}
+            props={props}
+            slot={navSlots[0]}
+            className="nav justify-content-end"
+            linkClassName="nav-link px-2 text-reset"
+          />
+        </div>
       </div>
-      <div className="col-md-4 d-flex align-items-center justify-content-center">
-        <Brand ctx={ctx} props={props} slot={brandSlot} />
-      </div>
-      <div className="col-md-4 d-flex justify-content-end">
-        <NavLinks ctx={ctx} props={props} slots={navSlots} className="nav justify-content-end" />
-      </div>
-    </div>
+    </>
   );
 }

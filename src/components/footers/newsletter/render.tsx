@@ -69,7 +69,8 @@ export function renderFooterNewsletter(
           </div>
         </div>
       </div>
-      <div className="d-flex flex-column flex-sm-row justify-content-between py-4 my-4 border-top">
+      <hr />
+      <div className="d-flex flex-column flex-sm-row justify-content-between py-4 my-4">
         <p className="mb-0">
           <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
         </p>

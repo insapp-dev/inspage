@@ -5,12 +5,15 @@ import type React from 'react';
  *
  *  1) Bootstrap 类：容器宽度 .container*、内容宽度 w-*、对齐 text-*、背景色 text-bg-*。
  *     见 styleToClasses() / styleToBgClass()。
- *  2) 视觉样式（自定义 CSS 值，内联 style）：背景图、内外边距。
+ *  2) 视觉样式（自定义 CSS 值，内联 style）：背景图、内边距。
  *     见 styleToHostStyle()。
  *
  * 背景色用 Bootstrap 官方 text-bg-* 类（同时设置配套的前景/背景色，支持主题切换），
- * 不再自定义颜色、不走内联 style；背景图与边距仍走内联。
- * 背景与边距统一由 builder 应用在 .container 宿主层上，铺满容器、不漏边。
+ * 不再自定义颜色、不走内联 style；背景图与内边距仍走内联。
+ * 背景与内边距统一由 builder 应用在填充目标层（.container 或 .inspage-section）上，
+ * 铺满容器、不漏边。
+ * 外边距（margin）不进组件设置：它只用于框架内部定位，所有 section 宽度 100%、上下紧挨，
+ * 组件间距一律由内边距控制，避免背景上出现无元素覆盖的空白。
  * 组件 render 只负责内容结构 + 框架类。
  * 注：文字色留待"选中文本单独编辑"时实现，暂不进样式系统。
  */
@@ -29,25 +32,22 @@ function spacingValue(v: unknown): string | undefined {
 }
 
 /**
- * 把间距组（水平/垂直两个维度）展开写入 CSS 属性。
+ * 把内边距组（水平/垂直两个维度）展开写入 CSS 属性。
  * 数据只有两维：{ x?, y? } —— x 展开为左右，y 展开为上下。
+ * 外边距（margin）不再由组件设置产出，故这里只展开 padding。
  */
-function applySpacing(
-  out: Record<string, string>,
-  value: unknown,
-  prefix: 'padding' | 'margin',
-) {
+function applyPadding(out: Record<string, string>, value: unknown) {
   if (!value || typeof value !== 'object') return;
   const { x, y } = value as { x?: unknown; y?: unknown };
   const xVal = spacingValue(x);
   const yVal = spacingValue(y);
   if (xVal !== undefined) {
-    out[`${prefix}Left`] = xVal;
-    out[`${prefix}Right`] = xVal;
+    out.paddingLeft = xVal;
+    out.paddingRight = xVal;
   }
   if (yVal !== undefined) {
-    out[`${prefix}Top`] = yVal;
-    out[`${prefix}Bottom`] = yVal;
+    out.paddingTop = yVal;
+    out.paddingBottom = yVal;
   }
 }
 
@@ -77,9 +77,10 @@ export function styleToBgClass(style: Record<string, unknown> = {}): string {
 }
 
 /**
- * 宿主样式：应用到 .container（builder 渲染），承载背景图与边距。
+ * 宿主样式：应用到填充目标层（builder 渲染的 .container 或 .inspage-section），承载背景图与内边距。
  * 背景色已改走 text-bg-* 类（见 styleToBgClass），不再在这里内联。
  * 背景铺满整个容器（含其 padding 区），因此不会漏边。
+ * 不输出 margin：section 必须 100% 宽、上下紧挨，间距只由内边距控制。
  */
 export function styleToHostStyle(style: Record<string, unknown> = {}): React.CSSProperties {
   const out: Record<string, string> = {};
@@ -94,8 +95,7 @@ export function styleToHostStyle(style: Record<string, unknown> = {}): React.CSS
     out.backgroundRepeat = typeof style.bgRepeat === 'string' && style.bgRepeat.trim()
       ? style.bgRepeat.trim() : 'no-repeat';
   }
-  applySpacing(out, style.padding, 'padding');
-  applySpacing(out, style.margin, 'margin');
+  applyPadding(out, style.padding);
   return out as React.CSSProperties;
 }
 
@@ -141,12 +141,22 @@ export function baseStyleSchemaGroups() {
       title: '间距',
       fields: [
         { key: 'padding', label: '内边距', type: 'spacing', default: { x: '', y: '5' } },
-        { key: 'margin', label: '外边距', type: 'spacing', default: { x: '', y: '' } },
       ],
     },
     {
       title: '背景',
       fields: [
+        {
+          key: 'bgTarget',
+          label: '填充目标',
+          type: 'segmented',
+          options: [
+            { label: '容器', value: 'container' },
+            { label: '区块', value: 'section' },
+          ],
+          default: 'container',
+          hint: '背景颜色 / 图片填充到 .container 还是整个 .inspage-section',
+        },
         {
           key: 'backgroundColor',
           label: '背景颜色',

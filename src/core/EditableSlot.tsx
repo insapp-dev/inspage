@@ -3,6 +3,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { Form, InputGroup, OverlayTrigger, Popover } from 'react-bootstrap';
 import type { ContentSlot, RenderContext } from '../types';
 import { FieldControl } from '../builder/PropertyPanel';
+import { LinksControl } from '../builder/LinksControl';
 
 /**
  * 内容槽浮层编辑：点击组件里的一处内容（按钮 / 图片 / 条目等），
@@ -64,31 +65,51 @@ export function EditableSlot({
   };
 
   const overlay = (
-    <Popover id={`slot-${editor.nodeId}-${slot.key}`} className="inspage-slot-popover">
+    <Popover
+      id={`slot-${editor.nodeId}-${slot.key}`}
+      className={`inspage-slot-popover ${slot.repeatable ? 'inspage-slot-popover-links' : ''}`.trim()}
+    >
       <Popover.Body onClick={(e) => e.stopPropagation()}>
-        {(slot.inputGroups ?? []).map((group, gi) => (
-          <Form.Group className="mb-3" key={`grp-${gi}`}>
-            <InputGroup>
-              {group.map((key, ki) => {
-                const control = renderControl(key, true);
-                if (!control) return null;
-                // 图标类字段作为 InputGroup 前置 addon（灰底方块）；其余作为普通输入
-                const field = fieldMap.get(key);
-                if (field?.type === 'icon') {
-                  return <InputGroup.Text key={key} className="p-0 inspage-slot-addon">{control}</InputGroup.Text>;
-                }
-                return <React.Fragment key={key}>{control}</React.Fragment>;
-              })}
-            </InputGroup>
-          </Form.Group>
-        ))}
-        {soloFields.length ? soloFields.map((key) => renderControl(key)) : null}
+        {slot.repeatable ? (
+          <LinksControl
+            prefix={slot.repeatable.prefix}
+            label={slot.repeatable.label}
+            defaultHref={slot.repeatable.defaultHref}
+            values={values}
+            setField={editor.setField}
+            setFields={editor.setFields}
+            removeFields={editor.removeFields}
+            swapFields={editor.swapFields}
+          />
+        ) : (
+          <>
+            {(slot.inputGroups ?? []).map((group, gi) => (
+              <Form.Group className="mb-3" key={`grp-${gi}`}>
+                <InputGroup>
+                  {group.map((key, ki) => {
+                    const control = renderControl(key, true);
+                    if (!control) return null;
+                    // 图标类字段作为 InputGroup 前置 addon（灰底方块）；其余作为普通输入
+                    const field = fieldMap.get(key);
+                    if (field?.type === 'icon') {
+                      return <InputGroup.Text key={key} className="p-0 inspage-slot-addon">{control}</InputGroup.Text>;
+                    }
+                    return <React.Fragment key={key}>{control}</React.Fragment>;
+                  })}
+                </InputGroup>
+              </Form.Group>
+            ))}
+            {soloFields.length ? soloFields.map((key) => renderControl(key)) : null}
+          </>
+        )}
       </Popover.Body>
     </Popover>
   );
 
   const slotKey = `${editor.nodeId}:${slot.key}`;
   const show = editor.openSlotKey === slotKey;
+  // 整组链接列表里包着 <ul>，用 div 避免 span 包块级元素
+  const WrapperTag: React.ElementType = slot.repeatable ? 'div' : 'span';
 
   return (
     <OverlayTrigger
@@ -114,7 +135,7 @@ export function EditableSlot({
       }}
       overlay={overlay}
     >
-      <span
+      <WrapperTag
         ref={setDropRef}
         className={`inspage-slot ${isOver ? 'is-over' : ''} ${className ?? ''}`.trim()}
         onClick={(e) => {
@@ -124,7 +145,7 @@ export function EditableSlot({
         }}
       >
         {children}
-      </span>
+      </WrapperTag>
     </OverlayTrigger>
   );
 }
