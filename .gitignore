@@ -1,7 +1,27 @@
+# 依赖与构建产物
 node_modules/
 dist/
-*.local
-.DS_Store
+*.tsbuildinfo
+
+# 开发/构建缓存
 .vite/
+.cache/
+
+# 环境变量与密钥（含敏感信息，绝不入库）
+.env
+.env.*
+!.env.example
+
+# 日志与临时文件
+*.log
+*.tmp
+*.temp
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+
+# inspage 开发预览产物（运行时生成，非源码）
 inspage-staging.json
 inspage-uploads/
