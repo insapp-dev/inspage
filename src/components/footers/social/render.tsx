@@ -27,9 +27,9 @@ export function renderFooterSocial(
             props={props}
             slot={brandSlot}
             iconSize={24}
-            className="text-muted text-decoration-none lh-1 d-inline-flex align-items-center me-2"
+            className="text-reset text-decoration-none lh-1 d-inline-flex align-items-center me-2"
           />
-          <span className="mb-0 text-muted">
+          <span className="mb-0 text-reset">
             <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
           </span>
         </div>

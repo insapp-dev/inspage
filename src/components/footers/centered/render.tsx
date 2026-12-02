@@ -18,7 +18,7 @@ export function renderFooterCentered(
         <NavLinks ctx={ctx} props={props} slot={navSlots[0]} className="nav justify-content-center" />
       </div>
       <hr />
-      <p className="text-center text-muted mb-0">
+      <p className="text-center text-reset mb-0">
         <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
       </p>
     </div>

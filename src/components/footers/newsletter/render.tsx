@@ -74,7 +74,7 @@ export function renderFooterNewsletter(
         <p className="mb-0">
           <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
         </p>
-        <SocialLinks ctx={ctx} props={props} slots={socialSlots} linkClassName="link-dark" />
+        <SocialLinks ctx={ctx} props={props} slots={socialSlots} linkClassName="text-reset" />
       </div>
     </div>
   );

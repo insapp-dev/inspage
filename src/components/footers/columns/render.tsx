@@ -19,8 +19,8 @@ export function renderFooterColumns(
       <div className={mergeClasses('py-5', ...styleToClasses(style))}>
         <div className="row row-cols-1 row-cols-sm-2 row-cols-md-5 g-4">
           <div className="col mb-3">
-            <Brand ctx={ctx} props={props} slot={brandSlot} iconSize={40} className="d-inline-flex align-items-center mb-3 link-dark text-decoration-none" />
-            <p className="text-muted mb-0">
+            <Brand ctx={ctx} props={props} slot={brandSlot} iconSize={40} className="d-inline-flex align-items-center mb-3 text-reset text-decoration-none" />
+            <p className="text-reset mb-0">
               <EditableField ctx={ctx} field="copyright">{String(props.copyright ?? '')}</EditableField>
             </p>
           </div>

@@ -200,7 +200,7 @@ export function SocialLinks({
   props,
   slots,
   className = 'list-unstyled d-flex',
-  linkClassName = 'text-muted',
+  linkClassName = 'text-reset',
   size = 24,
 }: {
   ctx: RenderContext;
@@ -238,7 +238,7 @@ export function MenuGroupArrayView({
   ctx,
   groups,
   titleAs = 'h5',
-  linkClassName = 'nav-link p-0 text-muted',
+  linkClassName = 'nav-link p-0 text-reset',
 }: {
   ctx: RenderContext;
   groups: MenuGroup[];
@@ -283,7 +283,7 @@ export function Brand({
   textField = 'brandText',
   hrefField = 'brandHref',
   iconSize = 32,
-  className = 'link-dark text-decoration-none d-inline-flex align-items-center',
+  className = 'text-reset text-decoration-none d-inline-flex align-items-center',
 }: {
   ctx: RenderContext;
   props: Record<string, unknown>;
